@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="uk">
 <head>
@@ -9,69 +10,87 @@
 
 <body>
 
-    <header>
-        <h1>🎨 PANIHOLUB PAINT</h1>
-        <p>VERSION 1.3 — МАЛЮЙ АБО БІГІ!</p>
-    </header>
+<header>
+    <h1>🎨 PANIHOLUB PAINT</h1>
+    <p>VERSION 1.5 — МАЛЮЙ АБО БІГІ!</p>
+</header>
 
-    <main class="paint">
+<main class="paint">
 
-        <div class="toolbar">
+    <div class="toolbar">
 
-            <label>
-                COLOR
-                <input type="color" id="color" value="#000000">
-            </label>
+        <label>
+            КОЛІР
+            <input type="color" id="color" value="#000000">
+        </label>
 
-            <label>
-                BRUSH SIZE
-                <input type="range" id="size" min="1" max="50" value="5">
-            </label>
+        <label>
+            РОЗМІР
+            <input type="range" id="size" min="1" max="50" value="5">
+        </label>
 
-           <button id="brush-tool" class="tool active">🖌 ПЕНЗЕЛЬ</button>
-           <button id="bucket-tool" class="tool">🪣 ПІДЛИВКА</button>
-           <button id="eraser" class="tool">ГУМКА</button>
+        <button id="brush-tool" class="tool active">
+            🖌 ПЕНЗЕЛЬ
+        </button>
 
-            <label class="upload">
-                OPEN IMAGE
-                <input type="file" id="upload" accept="image/*">
-            </label>
+        <button id="bucket-tool" class="tool">
+            🪣 ЗАЛИВКА
+        </button>
 
-        </div>
+        <button id="eraser" class="tool">
+            ГУМКА
+        </button>
 
-        <div id="canvas-container">
-    <canvas class="paint-layer" width="2000" height="1400"></canvas>
-</div>
-        <div id="layers-panel">
+        <label class="upload">
+            ВІДКРИТИ ЗОБРАЖЕННЯ
+            <input type="file" id="upload" accept="image/*">
+        </label>
 
-    <h3>ШАРИ</h3>
+        <button id="undo">↶ СКАСУВАТИ</button>
+        <button id="clear">✕ ОЧИСТИТИ</button>
+        <button id="save">↓ ЗБЕРЕГТИ PNG</button>
 
-    <div id="layers-list"></div>
+    </div>
 
-    <button id="add-layer">+ +ШАР</button>
-    <button id="delete-layer"> -ШАР</button>
+    <div id="canvas-container">
+        <canvas
+            class="paint-layer"
+            id="initial-canvas"
+            width="2000"
+            height="1400">
+        </canvas>
+    </div>
 
-    <label>
-        OPACITY:
-        <span id="opacity-value">100%</span>
-    </label>
+    <div id="layers-panel">
 
-    <input
-        type="range"
-        id="layer-opacity"
-        min="0"
-        max="100"
-        value="100"
-    >
+        <h3>ШАРИ</h3>
 
-</div>
-        <footer>
-            PANIHOLUB ПРОГА © 2026
-        </footer>
+        <div id="layers-list"></div>
 
-    </main>
+        <button id="add-layer">+ ДОДАТИ ШАР</button>
+        <button id="delete-layer">− ВИДАЛИТИ ШАР</button>
 
-    <script src="script.js"></script>
+        <label>
+            ПРОЗОРІСТЬ:
+            <span id="opacity-value">100%</span>
+        </label>
+
+        <input
+            type="range"
+            id="layer-opacity"
+            min="0"
+            max="100"
+            value="100">
+
+    </div>
+
+    <footer>
+        PANIHOLUB ПРОГА © 2026
+    </footer>
+
+</main>
+
+<script src="script.js"></script>
 
 </body>
 </html>
