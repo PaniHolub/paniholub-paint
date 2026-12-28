@@ -1,1 +1,56 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PANIHOLUB PAINT</title>
+    <link rel="stylesheet" href="style.css">
+</head>
 
+<body>
+
+    <header>
+        <h1>🎨 PANIHOLUB PAINT</h1>
+        <p>VERSION 1.0 — DRAW SOMETHING!</p>
+    </header>
+
+    <main class="paint">
+
+        <div class="toolbar">
+
+            <label>
+                COLOR
+                <input type="color" id="color" value="#000000">
+            </label>
+
+            <label>
+                BRUSH SIZE
+                <input type="range" id="size" min="1" max="50" value="5">
+            </label>
+
+            <button id="eraser">ERASER</button>
+            <button id="clear">CLEAR</button>
+            <button id="undo">UNDO</button>
+            <button id="save">SAVE PNG</button>
+
+            <label class="upload">
+                OPEN IMAGE
+                <input type="file" id="upload" accept="image/*">
+            </label>
+
+        </div>
+
+        <div class="canvas-container">
+            <canvas id="canvas" width="1000" height="650"></canvas>
+        </div>
+
+        <footer>
+            PANIHOLUB SOFTWARE © 2026
+        </footer>
+
+    </main>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
