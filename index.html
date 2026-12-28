@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PANIHOLUB PAINT</title>
+    <title>Блядський пеінт</title>
     <link rel="stylesheet" href="style.css">
 </head>
 
@@ -11,7 +11,7 @@
 
     <header>
         <h1>🎨 PANIHOLUB PAINT</h1>
-        <p>VERSION 1.0 — DRAW SOMETHING!</p>
+        <p>VERSION 1.3 — МАЛЮЙ АБО БІГІ!</p>
     </header>
 
     <main class="paint">
@@ -28,10 +28,9 @@
                 <input type="range" id="size" min="1" max="50" value="5">
             </label>
 
-            <button id="eraser">ERASER</button>
-            <button id="clear">CLEAR</button>
-            <button id="undo">UNDO</button>
-            <button id="save">SAVE PNG</button>
+           <button id="brush-tool" class="tool active">🖌 ПЕНЗЕЛЬ</button>
+           <button id="bucket-tool" class="tool">🪣 ПІДЛИВКА</button>
+           <button id="eraser" class="tool">ГУМКА</button>
 
             <label class="upload">
                 OPEN IMAGE
@@ -45,12 +44,12 @@
 </div>
         <div id="layers-panel">
 
-    <h3>LAYERS</h3>
+    <h3>ШАРИ</h3>
 
     <div id="layers-list"></div>
 
-    <button id="add-layer">+ ADD LAYER</button>
-    <button id="delete-layer">DELETE LAYER</button>
+    <button id="add-layer">+ +ШАР</button>
+    <button id="delete-layer"> -ШАР</button>
 
     <label>
         OPACITY:
@@ -67,7 +66,7 @@
 
 </div>
         <footer>
-            PANIHOLUB SOFTWARE © 2026
+            PANIHOLUB ПРОГА © 2026
         </footer>
 
     </main>
