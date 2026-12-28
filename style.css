@@ -1,1 +1,133 @@
 
+* {
+    box-sizing: border-box;
+}
+
+:root {
+    --green: #aaffaa;
+    --purple: #c77dff;
+    --dark: #08060d;
+    --panel: #17111e;
+}
+
+body {
+    margin: 0;
+    padding: 15px;
+    background: var(--dark);
+    color: var(--green);
+    font-family: "Courier New", monospace;
+}
+
+header {
+    text-align: center;
+    border-bottom: 2px solid var(--purple);
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+}
+
+header h1 {
+    color: var(--purple);
+    font-size: 25px;
+    text-shadow: 0 0 10px #a855f7;
+}
+
+header p {
+    font-size: 11px;
+    letter-spacing: 3px;
+}
+
+.paint {
+    max-width: 1100px;
+    margin: auto;
+    padding: 15px;
+    background: var(--panel);
+    border: 2px solid var(--purple);
+    box-shadow: 0 0 15px #7b2cbf55;
+}
+
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.toolbar label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+}
+
+button,
+.upload {
+    padding: 9px 12px;
+    background: #24182e;
+    color: var(--green);
+    border: 1px solid var(--purple);
+    font-family: inherit;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+button:hover,
+.upload:hover {
+    background: #56315f;
+}
+
+input[type="file"] {
+    display: none;
+}
+
+input[type="range"] {
+    width: 90px;
+}
+
+input[type="color"] {
+    width: 35px;
+    height: 30px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+}
+
+.canvas-container {
+    width: 100%;
+    overflow: auto;
+    background: #ffffff;
+    border: 2px solid var(--purple);
+}
+
+#canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: white;
+    cursor: crosshair;
+    touch-action: none;
+}
+
+footer {
+    text-align: center;
+    margin-top: 15px;
+    font-size: 10px;
+    color: var(--purple);
+}
+
+@media (max-width: 600px) {
+    body {
+        padding: 5px;
+    }
+
+    .paint {
+        padding: 7px;
+    }
+
+    .toolbar {
+        justify-content: flex-start;
+    }
+}
+
