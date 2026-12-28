@@ -40,10 +40,32 @@
 
         </div>
 
-        <div class="canvas-container">
-            <canvas id="canvas" width="1000" height="650"></canvas>
-        </div>
+        <div id="canvas-container">
+    <canvas class="paint-layer" width="2000" height="1400"></canvas>
+</div>
+        <div id="layers-panel">
 
+    <h3>LAYERS</h3>
+
+    <div id="layers-list"></div>
+
+    <button id="add-layer">+ ADD LAYER</button>
+    <button id="delete-layer">DELETE LAYER</button>
+
+    <label>
+        OPACITY:
+        <span id="opacity-value">100%</span>
+    </label>
+
+    <input
+        type="range"
+        id="layer-opacity"
+        min="0"
+        max="100"
+        value="100"
+    >
+
+</div>
         <footer>
             PANIHOLUB SOFTWARE © 2026
         </footer>
