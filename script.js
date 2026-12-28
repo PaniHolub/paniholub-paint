@@ -1,3 +1,4 @@
+
 const container = document.getElementById("canvas-container");
 
 const colorInput = document.getElementById("color");
@@ -5,8 +6,11 @@ const sizeInput = document.getElementById("size");
 
 let color = "#000000";
 let brushSize = 5;
-let erasing = false;
+
+let tool = "brush";
 let drawing = false;
+let drawingLayer = null;
+let drawingErasing = false;
 
 let layers = [];
 let activeLayer = 0;
@@ -49,16 +53,18 @@ function getLayer() {
     return layers[activeLayer];
 }
 
-// DRAWING
+// POSITION
 
 function getPosition(e) {
     const rect = container.getBoundingClientRect();
 
     return {
-        x: (e.clientX - rect.left) * WIDTH / rect.width,
-        y: (e.clientY - rect.top) * HEIGHT / rect.height
+        x: Math.floor((e.clientX - rect.left) * WIDTH / rect.width),
+        y: Math.floor((e.clientY - rect.top) * HEIGHT / rect.height)
     };
 }
+
+// HISTORY
 
 function saveHistory() {
     history.push(layers.map(layer => ({
@@ -68,10 +74,49 @@ function saveHistory() {
         name: layer.name
     })));
 
-    if (history.length > 30) {
+    if (history.length > 5) {
         history.shift();
     }
 }
+
+// TOOL SELECTION
+
+function selectTool(selectedTool) {
+    tool = selectedTool;
+
+    document.querySelectorAll(".tool").forEach(button => {
+        button.classList.remove("active");
+    });
+
+    const button = document.getElementById(
+        selectedTool === "eraser"
+            ? "eraser"
+            : selectedTool === "brush"
+                ? "brush-tool"
+                : "bucket-tool"
+    );
+
+    if (button) {
+        button.classList.add("active");
+    }
+
+    container.style.cursor =
+        selectedTool === "bucket" ? "cell" : "crosshair";
+}
+
+document.getElementById("brush-tool").addEventListener("click", () => {
+    selectTool("brush");
+});
+
+document.getElementById("bucket-tool").addEventListener("click", () => {
+    selectTool("bucket");
+});
+
+document.getElementById("eraser").addEventListener("click", () => {
+    selectTool("eraser");
+});
+
+// DRAWING
 
 function startDrawing(e) {
     if (drawing) return;
@@ -80,26 +125,35 @@ function startDrawing(e) {
 
     if (!layer || !layer.visible) return;
 
+    const pos = getPosition(e);
+
+    // BUCKET TOOL
+
+    if (tool === "bucket") {
+        bucketFill(pos.x, pos.y);
+        return;
+    }
+
+    // BRUSH / ERASER
+
     drawing = true;
+    drawingLayer = layer;
+    drawingErasing = tool === "eraser";
 
-    const canvas = layer.canvas;
-
-    canvas.setPointerCapture(e.pointerId);
+    layer.canvas.setPointerCapture(e.pointerId);
 
     saveHistory();
-
-    const pos = getPosition(e);
 
     layer.ctx.beginPath();
     layer.ctx.moveTo(pos.x, pos.y);
     layer.ctx.lineTo(pos.x, pos.y);
 
-    layer.ctx.strokeStyle = erasing ? "rgba(0,0,0,1)" : color;
+    layer.ctx.strokeStyle = color;
     layer.ctx.lineWidth = brushSize;
     layer.ctx.lineCap = "round";
     layer.ctx.lineJoin = "round";
 
-    if (erasing) {
+    if (drawingErasing) {
         layer.ctx.globalCompositeOperation = "destination-out";
     }
 
@@ -108,19 +162,19 @@ function startDrawing(e) {
 }
 
 function moveDrawing(e) {
-    if (!drawing) return;
+    if (!drawing || !drawingLayer) return;
 
-    const layer = getLayer();
+    const layer = drawingLayer;
     const pos = getPosition(e);
 
     layer.ctx.lineTo(pos.x, pos.y);
 
-    layer.ctx.strokeStyle = erasing ? "#000000" : color;
+    layer.ctx.strokeStyle = color;
     layer.ctx.lineWidth = brushSize;
     layer.ctx.lineCap = "round";
     layer.ctx.lineJoin = "round";
 
-    if (erasing) {
+    if (drawingErasing) {
         layer.ctx.globalCompositeOperation = "destination-out";
     }
 
@@ -130,33 +184,184 @@ function moveDrawing(e) {
 
 function stopDrawing() {
     drawing = false;
+    drawingLayer = null;
 }
 
-container.addEventListener("pointerdown", e => {
-    startDrawing(e);
-});
+// POINTER EVENTS
 
-container.addEventListener("pointermove", e => {
-    moveDrawing(e);
-});
-
+container.addEventListener("pointerdown", startDrawing);
+container.addEventListener("pointermove", moveDrawing);
 container.addEventListener("pointerup", stopDrawing);
 container.addEventListener("pointercancel", stopDrawing);
 
-// COLOR AND BRUSH
+// COLOR AND SIZE
 
 colorInput.addEventListener("input", e => {
     color = e.target.value;
-    erasing = false;
 });
 
 sizeInput.addEventListener("input", e => {
     brushSize = Number(e.target.value);
 });
 
-document.getElementById("eraser").addEventListener("click", () => {
-    erasing = true;
-});
+// BUCKET FILL
+
+function bucketFill(x, y) {
+    const layer = getLayer();
+
+    if (!layer || !layer.visible) return;
+
+    if (x < 0 || x >= WIDTH || y < 0 || y >= HEIGHT) {
+        return;
+    }
+
+    // CREATE COMBINED IMAGE OF VISIBLE LAYERS
+
+    const merged = document.createElement("canvas");
+
+    merged.width = WIDTH;
+    merged.height = HEIGHT;
+
+    const mergedCtx = merged.getContext("2d");
+
+    layers.forEach(item => {
+        if (!item.visible) return;
+
+        mergedCtx.globalAlpha = item.opacity / 100;
+        mergedCtx.drawImage(item.canvas, 0, 0);
+    });
+
+    mergedCtx.globalAlpha = 1;
+
+    const mergedData = mergedCtx.getImageData(
+        0, 0, WIDTH, HEIGHT
+    );
+
+    const layerData = layer.ctx.getImageData(
+        0, 0, WIDTH, HEIGHT
+    );
+
+    const pixels = mergedData.data;
+    const output = layerData.data;
+
+    const start = (y * WIDTH + x) * 4;
+
+    const targetR = pixels[start];
+    const targetG = pixels[start + 1];
+    const targetB = pixels[start + 2];
+    const targetA = pixels[start + 3];
+
+    // GET SELECTED COLOR
+
+    const colorCanvas = document.createElement("canvas");
+    colorCanvas.width = 1;
+    colorCanvas.height = 1;
+
+    const colorCtx = colorCanvas.getContext("2d");
+
+    colorCtx.fillStyle = color;
+    colorCtx.fillRect(0, 0, 1, 1);
+
+    const fill = colorCtx.getImageData(0, 0, 1, 1).data;
+
+    // DON'T FILL THE SAME COLOR
+
+    if (
+        targetR === fill[0] &&
+        targetG === fill[1] &&
+        targetB === fill[2] &&
+        targetA === fill[3]
+    ) {
+        return;
+    }
+
+    // FLOOD FILL
+
+    const total = WIDTH * HEIGHT;
+    const visited = new Uint8Array(total);
+    const stack = new Uint32Array(total);
+
+    let stackSize = 0;
+
+    const startIndex = y * WIDTH + x;
+
+    stack[stackSize++] = startIndex;
+    visited[startIndex] = 1;
+
+    function matches(index) {
+        const i = index * 4;
+
+        return (
+            pixels[i] === targetR &&
+            pixels[i + 1] === targetG &&
+            pixels[i + 2] === targetB &&
+            pixels[i + 3] === targetA
+        );
+    }
+
+    while (stackSize > 0) {
+        const index = stack[--stackSize];
+
+        const i = index * 4;
+
+        // PAINT PIXEL ON ACTIVE LAYER
+
+        output[i] = fill[0];
+        output[i + 1] = fill[1];
+        output[i + 2] = fill[2];
+        output[i + 3] = fill[3];
+
+        const px = index % WIDTH;
+        const py = Math.floor(index / WIDTH);
+
+        // LEFT
+
+        if (px > 0) {
+            const next = index - 1;
+
+            if (!visited[next] && matches(next)) {
+                visited[next] = 1;
+                stack[stackSize++] = next;
+            }
+        }
+
+        // RIGHT
+
+        if (px < WIDTH - 1) {
+            const next = index + 1;
+
+            if (!visited[next] && matches(next)) {
+                visited[next] = 1;
+                stack[stackSize++] = next;
+            }
+        }
+
+        // UP
+
+        if (py > 0) {
+            const next = index - WIDTH;
+
+            if (!visited[next] && matches(next)) {
+                visited[next] = 1;
+                stack[stackSize++] = next;
+            }
+        }
+
+        // DOWN
+
+        if (py < HEIGHT - 1) {
+            const next = index + WIDTH;
+
+            if (!visited[next] && matches(next)) {
+                visited[next] = 1;
+                stack[stackSize++] = next;
+            }
+        }
+    }
+
+    saveHistory();
+    layer.ctx.putImageData(layerData, 0, 0);
+}
 
 // LAYER SYSTEM
 
@@ -168,7 +373,6 @@ function updateLayers() {
     layers.forEach((layer, index) => {
         layer.canvas.style.display = layer.visible ? "block" : "none";
         layer.canvas.style.zIndex = index;
-
         layer.canvas.style.opacity = layer.opacity / 100;
 
         const item = document.createElement("div");
@@ -184,13 +388,6 @@ function updateLayers() {
 
         item.addEventListener("click", () => {
             activeLayer = index;
-
-            document.getElementById("layer-opacity").value =
-                layer.opacity;
-
-            document.getElementById("opacity-value").textContent =
-                layer.opacity + "%";
-
             updateLayers();
         });
 
@@ -232,7 +429,6 @@ document.getElementById("delete-layer").addEventListener("click", () => {
     saveHistory();
 
     layers[activeLayer].canvas.remove();
-
     layers.splice(activeLayer, 1);
 
     activeLayer = Math.max(0, activeLayer - 1);
@@ -258,10 +454,11 @@ document.getElementById("layer-opacity").addEventListener("input", e => {
 // CLEAR
 
 document.getElementById("clear").addEventListener("click", () => {
-    saveHistory();
-
     const layer = getLayer();
 
+    if (!layer) return;
+
+    saveHistory();
     layer.ctx.clearRect(0, 0, WIDTH, HEIGHT);
 });
 
@@ -303,7 +500,6 @@ document.getElementById("save").addEventListener("click", () => {
         if (!layer.visible) return;
 
         outCtx.globalAlpha = layer.opacity / 100;
-
         outCtx.drawImage(layer.canvas, 0, 0);
     });
 
@@ -327,9 +523,14 @@ document.getElementById("upload").addEventListener("change", e => {
     const url = URL.createObjectURL(file);
 
     img.onload = () => {
-        saveHistory();
-
         const layer = getLayer();
+
+        if (!layer) {
+            URL.revokeObjectURL(url);
+            return;
+        }
+
+        saveHistory();
 
         layer.ctx.clearRect(0, 0, WIDTH, HEIGHT);
 
@@ -360,3 +561,7 @@ document.getElementById("upload").addEventListener("change", e => {
     img.src = url;
     e.target.value = "";
 });
+
+// DEFAULT TOOL
+
+selectTool("brush");
