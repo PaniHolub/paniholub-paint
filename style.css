@@ -94,20 +94,58 @@ input[type="color"] {
     cursor: pointer;
 }
 
-.canvas-container {
+#canvas-container {
+    position: relative;
     width: 100%;
-    overflow: auto;
-    background: #ffffff;
-    border: 2px solid var(--purple);
-}
-
-#canvas {
-    display: block;
-    width: 100%;
-    height: auto;
+    max-width: 1000px;
+    aspect-ratio: 2000 / 1400;
+    margin: auto;
+    overflow: hidden;
     background: white;
+    border: 2px solid var(--purple);
     cursor: crosshair;
     touch-action: none;
+}
+
+.paint-layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+}
+
+.paint-layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+#layers-panel {
+    background: #111;
+    color: #00ff66;
+    border: 1px solid #00ff66;
+    padding: 12px;
+    width: 220px;
+    font-family: monospace;
+}
+
+.layer-item {
+    padding: 8px;
+    border: 1px solid #444;
+    margin: 5px 0;
+    cursor: pointer;
+}
+
+.layer-item.active {
+    border-color: #00ff66;
+    background: #183020;
+}
+
+#layer-opacity {
+    width: 100%;
 }
 
 footer {
